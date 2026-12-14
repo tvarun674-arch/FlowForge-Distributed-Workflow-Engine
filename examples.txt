@@ -1,0 +1,17 @@
+>>> from workflow import *
+>>> run({"a": ([], lambda _: 3), "b": (["a"], lambda x: x["a"] * 2)})
+({'a': 3, 'b': 6}, {})
+>>> run({"a": ([], lambda _: 1/0), "b": (["a"], sum)})
+({}, {'a': 'ZeroDivisionError', 'b': 'skipped'})
+>>> run({"a": (["missing"], sum)})
+Traceback (most recent call last):
+...
+ValueError: Unknown dependency
+>>> calls = iter([0, 7])
+>>> def flaky(_):
+...     n = next(calls)
+...     if not n: raise TimeoutError()
+...     return n
+...
+>>> run({"fetch": ([], flaky)})
+({'fetch': 7}, {})
